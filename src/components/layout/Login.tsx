@@ -28,7 +28,12 @@ const borderTrace = keyframes`
 
 const gridFade = keyframes`
   0%, 100% { opacity: 0.03; }
-  50% { opacity: 0.07; }
+  50% { opacity: 0.1; }
+`;
+
+const marquee = keyframes`
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 `;
 
 const shimmer = keyframes`
@@ -120,10 +125,248 @@ const HeroSection = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 24px 60px;
+  padding: 140px 24px 100px;
   position: relative;
   z-index: 1;
   text-align: center;
+`;
+
+// ─── Floating Background Nodes ──────────────────────────────────────────────
+const NodeContainer = styled.div`
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+`;
+
+const Node = styled(motion.div)<{ $top: string; $left: string; $size: string }>`
+  position: absolute;
+  top: ${p => p.$top};
+  left: ${p => p.$left};
+  width: ${p => p.$size};
+  height: ${p => p.$size};
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+  border: 1px solid rgba(168, 85, 247, 0.1);
+`;
+
+// ─── Login Modal ─────────────────────────────────────────────────────────────
+const LoginOverlay = styled(motion.div)`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(25px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+`;
+
+const LoginBox = styled(motion.div)`
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 48px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  position: relative;
+`;
+
+const ModalClose = styled.button`
+  position: absolute;
+  top: 24px; right: 24px;
+  background: none; border: none;
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  &:hover { color: #fff; }
+`;
+
+const LoginTitle = styled.h2`
+  font-family: 'Outfit';
+  font-size: 1.8rem;
+  color: #fff;
+  margin-bottom: 12px;
+`;
+
+const LoginSubtitle = styled.p`
+  font-family: 'Inter';
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 40px;
+`;
+
+const LoginOption = styled(motion.button)`
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.02);
+  color: #fff;
+  font-family: 'Outfit';
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: all 0.3s;
+
+  &:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(168, 85, 247, 0.4);
+  }
+`;
+
+const GoogleLogo = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+  </svg>
+);
+
+// ─── Trust Bar ──────────────────────────────────────────────────────────────
+const TrustMarquee = styled.div`
+  width: 100%;
+  padding: 40px 0;
+  border-top: 1px solid rgba(255,255,255,0.03);
+  overflow: hidden;
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  position: relative;
+  z-index: 1;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; width: 150px;
+    z-index: 2;
+  }
+  &::before { left: 0; background: linear-gradient(90deg, #080810, transparent); }
+  &::after { right: 0; background: linear-gradient(-90deg, #080810, transparent); }
+`;
+
+const MarqueeTrack = styled.div`
+  display: flex;
+  gap: 80px;
+  animation: ${marquee} 40s linear infinite;
+  white-space: nowrap;
+`;
+
+const TrustLogo = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Outfit';
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.15);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  
+  svg { opacity: 0.3; }
+`;
+
+// ─── Flow Steps ───────────────────────────────────────────────────────────────
+const FlowRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  max-width: 950px;
+  margin: 0 auto 100px;
+  position: relative;
+  z-index: 2;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: center;
+  }
+`;
+
+const FlowStep = styled(motion.div)`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  position: relative;
+
+  &:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -10px;
+    top: 20px;
+    color: rgba(168,85,247,0.4);
+    font-size: 1.5rem;
+    font-family: 'Outfit';
+    
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+`;
+
+const FlowNum = styled.div`
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #A855F7 0%, #06B6D4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit';
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #000;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 20px rgba(168,85,247,0.25);
+`;
+
+const FlowLabel = styled.div`
+  font-family: 'Outfit';
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+`;
+
+const FlowDesc = styled.div`
+  font-family: 'Inter';
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.5;
+`;
+
+// ─── Comparison Grid ────────────────────────────────────────────────────────
+const ComparisonGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+
+  @media (max-width: 768px) { grid-template-columns: 1fr; }
+`;
+
+const ComparisonCard = styled.div<{ $pro: boolean }>`
+  background: ${p => p.$pro ? 'rgba(6, 182, 212, 0.03)' : 'rgba(255,255,255,0.01)'};
+  border: 1px solid ${p => p.$pro ? 'rgba(6,182,212,0.2)' : 'rgba(255,255,255,0.05)'};
+  border-radius: 16px;
+  padding: 32px;
+  text-align: left;
+
+  h4 { font-family: 'Outfit'; font-size: 1.2rem; color: #fff; margin-bottom: 20px; }
+  ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  li { display: flex; align-items: center; gap: 10px; font-family: 'Inter'; font-size: 0.9rem; color: var(--text-secondary); }
 `;
 
 // Floating logo orb
@@ -183,35 +426,36 @@ const LiveBadge = styled(motion.div)`
 
 const HeroTitle = styled(motion.h1)`
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-size: clamp(3rem, 7.5vw, 5.5rem);
   font-weight: 900;
-  line-height: 1.0;
+  line-height: 0.95;
   color: #fff;
-  margin-bottom: 8px;
-  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+  letter-spacing: -0.05em;
 `;
 
 const HeroGradientText = styled.div`
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-size: clamp(3rem, 7.5vw, 5.5rem);
   font-weight: 900;
-  line-height: 1.0;
-  letter-spacing: -0.03em;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
   background: linear-gradient(135deg, #A855F7 0%, #06B6D4 50%, #A855F7 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: ${shimmer} 4s linear infinite, ${glow} 3s ease-in-out infinite;
-  margin-bottom: 32px;
+  margin-bottom: 40px;
 `;
 
 const HeroDesc = styled(motion.p)`
   font-family: 'Inter', sans-serif;
-  font-size: 1.1rem;
-  color: rgba(255,255,255,0.55);
-  line-height: 1.7;
-  max-width: 680px;
-  margin: 0 auto 52px;
+  font-size: 1.15rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.8;
+  max-width: 900px;
+  margin: 0 auto 64px;
+  letter-spacing: -0.01em;
 `;
 
 // ─── Unique CTA Button ────────────────────────────────────────────────────────
@@ -280,28 +524,6 @@ const RadarRing = styled.div`
   animation: ${radarPing} 2s ease-out infinite;
 `;
 
-const SecondaryBtn = styled(motion.button)`
-  padding: 14px 36px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 12px;
-  color: rgba(255,255,255,0.7);
-  font-family: 'Inter', sans-serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.3s;
-
-  &:hover {
-    border-color: rgba(168,85,247,0.4);
-    color: #fff;
-    background: rgba(168,85,247,0.08);
-  }
-`;
-
 const MicroCopy = styled.div`
   display: flex;
   align-items: center;
@@ -318,76 +540,8 @@ const MicroCopy = styled.div`
   }
 `;
 
-// ─── Flow Steps ───────────────────────────────────────────────────────────────
-const FlowRow = styled.div`
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  max-width: 900px;
-  margin: 0 auto 80px;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: center;
-  }
-`;
+// Redundant block removed to resolve duplication errors.
 
-const FlowStep = styled(motion.div)`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 0 16px;
-  position: relative;
-
-  &:not(:last-child)::after {
-    content: '→';
-    position: absolute;
-    right: -8px;
-    top: 20px;
-    color: rgba(168,85,247,0.5);
-    font-size: 1.5rem;
-    
-    @media (max-width: 768px) {
-      display: none;
-    }
-  }
-`;
-
-const FlowNum = styled.div`
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #A855F7 0%, #06B6D4 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Outfit';
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: #000;
-  margin-bottom: 12px;
-  box-shadow: 0 0 20px rgba(168,85,247,0.3);
-`;
-
-const FlowLabel = styled.div`
-  font-family: 'Inter';
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-`;
-
-const FlowDesc = styled.div`
-  font-family: 'Inter';
-  font-size: 0.8rem;
-  color: rgba(255,255,255,0.4);
-  line-height: 1.4;
-`;
 
 // ─── Scroll Indicator ────────────────────────────────────────────────────────
 const ScrollCue = styled(motion.div)`
@@ -583,7 +737,7 @@ const FutureCard = styled(motion.div)`
   transition: border-color 0.3s, background 0.3s;
 
   &:hover {
-    border-color: rgba(168,85,247,0.45);
+    border-color: rgba(168,85,247,0.5);
     background: rgba(168,85,247,0.04);
   }
 `;
@@ -648,13 +802,58 @@ interface Props {
 }
 
 const Login: React.FC<Props> = ({ onLogin }) => {
+  const [showModal, setShowModal] = React.useState(false);
+
+  const handleAuth = () => {
+    setShowModal(false);
+    onLogin();
+  };
+
   return (
     <PageWrapper>
       <TopNav>
-        <NavLoginBtn onClick={onLogin} whileTap={{ scale: 0.95 }}>
+        <NavLoginBtn onClick={() => setShowModal(true)} whileTap={{ scale: 0.95 }}>
           <Lock size={14} /> Portal Login
         </NavLoginBtn>
       </TopNav>
+
+      <NodeContainer>
+        <Node $top="10%" $left="5%" $size="450px" animate={{ y: [0, 60, 0] }} transition={{ repeat: Infinity, duration: 12 }} />
+        <Node $top="40%" $left="80%" $size="350px" animate={{ y: [0, -50, 0] }} transition={{ repeat: Infinity, duration: 10 }} />
+        <Node $top="20%" $left="40%" $size="600px" animate={{ opacity: [0.1, 0.4, 0.1] }} transition={{ repeat: Infinity, duration: 15 }} />
+        <Node $top="70%" $left="15%" $size="300px" animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 8 }} />
+        <Node $top="15%" $left="75%" $size="250px" animate={{ x: [0, 30, 0] }} transition={{ repeat: Infinity, duration: 11 }} />
+      </NodeContainer>
+
+      {/* ── LOGIN MODAL ──────────────────────────────────────────────── */}
+      {showModal && (
+        <LoginOverlay 
+          initial={{ opacity: 0 }} 
+          animate={{ opacity: 1 }}
+          onClick={() => setShowModal(false)}
+        >
+          <LoginBox 
+            initial={{ scale: 0.9, y: 20 }} 
+            animate={{ scale: 1, y: 0 }}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          >
+            <ModalClose onClick={() => setShowModal(false)}>✕</ModalClose>
+            <LoginTitle>Access Profit Vault</LoginTitle>
+            <LoginSubtitle>Secure session authorization required.</LoginSubtitle>
+            
+            <LoginOption onClick={handleAuth} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <GoogleLogo /> Continue with Google
+            </LoginOption>
+            <LoginOption onClick={handleAuth} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Building2 size={20} color="#06B6D4" /> Enterprise SSO
+            </LoginOption>
+            
+            <div style={{ marginTop: '24px', fontSize: '0.75rem', color: 'rgba(255,255,255,0.25)' }}>
+              By continuing, you agree to GhostSpend's Zero-Knowledge Privacy Policy.
+            </div>
+          </LoginBox>
+        </LoginOverlay>
+      )}
 
       {/* ── HERO ─────────────────────────────────────────────────────── */}
       <HeroSection>
@@ -672,11 +871,11 @@ const Login: React.FC<Props> = ({ onLogin }) => {
         <HeroGradientText>Stops Here.</HeroGradientText>
 
         <HeroDesc initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
-          GhostSpend AI is an autonomous enterprise cost-recovery engine. Upload your operations data — our 4-agent LLM swarm decodes hidden leaks, generates vendor deduction notices, and recovers capital automatically.
+          GhostSpend AI is an autonomous enterprise cost-recovery engine. Upload your operations data — our 4-agent LLM swarm decodes hidden leaks and recovers capital automatically.
         </HeroDesc>
 
         <CTAWrapper>
-          <ScanButton onClick={onLogin} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+          <ScanButton onClick={() => setShowModal(true)} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
             <RadarRing />
             <span>
               <Lock size={20} />
@@ -684,22 +883,14 @@ const Login: React.FC<Props> = ({ onLogin }) => {
             </span>
           </ScanButton>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <SecondaryBtn onClick={onLogin} whileTap={{ scale: 0.97 }}>
-              <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-              Google Sign-In
-            </SecondaryBtn>
-            <SecondaryBtn onClick={onLogin} whileTap={{ scale: 0.97 }}>
-              <Building2 size={15} /> Enterprise SSO
-            </SecondaryBtn>
-          </div>
-
           <MicroCopy>
             <span><Check size={11} /> No credit card required</span>
             <span><Check size={11} /> PII scrubbed locally</span>
-            <span><Check size={11} /> Insights in 60 seconds</span>
+            <span><Check size={11} /> 60s Global Audit</span>
           </MicroCopy>
         </CTAWrapper>
+
+
 
         {/* Flow Steps */}
         <FlowRow>
@@ -718,10 +909,25 @@ const Login: React.FC<Props> = ({ onLogin }) => {
         </FlowRow>
 
         <ScrollCue animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-          <span>Scroll to explore</span>
+          <span>Explore Ecosystem</span>
           <ChevronDown size={16} />
         </ScrollCue>
       </HeroSection>
+
+      {/* ── TRUST BAR ───────────────────────────────────────────────── */}
+      <TrustMarquee>
+        <MarqueeTrack>
+          {[1,2,3].map(i => (
+            <React.Fragment key={i}>
+              <TrustLogo><Building2 size={24} /> Nexus Corp</TrustLogo>
+              <TrustLogo><Server size={24} /> Global Logic</TrustLogo>
+              <TrustLogo><Target size={24} /> FinStream</TrustLogo>
+              <TrustLogo><Shield size={24} /> SecureNode</TrustLogo>
+              <TrustLogo><Zap size={24} /> Electro-Bank</TrustLogo>
+            </React.Fragment>
+          ))}
+        </MarqueeTrack>
+      </TrustMarquee>
 
       {/* ── STATS ───────────────────────────────────────────────────── */}
       <StatsBar>
@@ -734,6 +940,36 @@ const Login: React.FC<Props> = ({ onLogin }) => {
           <StatItem key={s.val}><h3>{s.val}</h3><p>{s.label}</p></StatItem>
         ))}
       </StatsBar>
+
+      <Divider />
+
+      {/* ── COMPARISON ──────────────────────────────────────────────── */}
+      <Section>
+        <SectionLabel>The Sentinel Difference</SectionLabel>
+        <SectionTitle>GhostSpend vs. The Status Quo</SectionTitle>
+        <SectionDesc>Old auditing firms take weeks. Static dashboards take hours of your time. GhostSpend takes 60 seconds of your attention.</SectionDesc>
+        
+        <ComparisonGrid>
+          <ComparisonCard $pro={false}>
+            <h4>Legacy Auditing</h4>
+            <ul>
+              <li><span style={{color: '#ef4444'}}>✕</span> 6-week manual data ingestion</li>
+              <li><span style={{color: '#ef4444'}}>✕</span> PII data exits your perimeter</li>
+              <li><span style={{color: '#ef4444'}}>✕</span> Static spreadsheet reports</li>
+              <li><span style={{color: '#ef4444'}}>✕</span> 30% recovery commission fees</li>
+            </ul>
+          </ComparisonCard>
+          <ComparisonCard $pro={true}>
+            <h4>GhostSpend AI</h4>
+            <ul>
+              <li><span style={{color: '#22c55e'}}>✓</span> 60-second Agentic Scanning</li>
+              <li><span style={{color: '#22c55e'}}>✓</span> Zero-Knowledge (PII stays local)</li>
+              <li><span style={{color: '#22c55e'}}>✓</span> Interactive OHLC Financial Charts</li>
+              <li><span style={{color: '#22c55e'}}>✓</span> Flat SaaS Pricing — Keep your savings</li>
+            </ul>
+          </ComparisonCard>
+        </ComparisonGrid>
+      </Section>
 
       <Divider />
 
