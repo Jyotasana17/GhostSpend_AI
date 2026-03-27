@@ -51,7 +51,7 @@ const TooltipRow = styled.div`
 const TrendIndicator = styled.div<{ $up: boolean }>`
   display: inline-flex;
   font-weight: 700;
-  color: ${p => p.$up ? '#f43f5e' : '#10b981'};
+  color: ${p => p.$up ? '#ef4444' : '#22c55e'};
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px dashed var(--border-subtle);
@@ -96,7 +96,7 @@ const CustomCandlestick = (props: any) => {
 
   const isUp = payload.close > payload.open;
   // Green for Down (Recovery), Red for Up (Leak/Spike) - Standard Stock rules
-  const color = isUp ? '#f43f5e' : '#10b981';
+  const color = isUp ? '#ef4444' : '#22c55e';
   
   const bodyTop = Math.min(yOpen, yClose);
   const bodyBottom = Math.max(yOpen, yClose);

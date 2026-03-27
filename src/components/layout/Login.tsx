@@ -1,6 +1,6 @@
 import React from 'react';
-import styled, { keyframes, css } from 'styled-components';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import styled, { keyframes } from 'styled-components';
+import { motion } from 'framer-motion';
 import { Shield, Zap, Lock, Server, Target, Building2, Sparkles, TrendingUp, Globe, Brain, ChevronDown, Check } from 'lucide-react';
 
 // ─── Animations ───────────────────────────────────────────────────────────────
@@ -29,15 +29,6 @@ const borderTrace = keyframes`
 const gridFade = keyframes`
   0%, 100% { opacity: 0.03; }
   50% { opacity: 0.07; }
-`;
-
-const typewriter = keyframes`
-  from { width: 0; }
-  to { width: 100%; }
-`;
-
-const blink = keyframes`
-  50% { border-color: transparent; }
 `;
 
 const shimmer = keyframes`
@@ -85,6 +76,40 @@ const PageWrapper = styled.div`
     background: radial-gradient(ellipse at 50% 40%, rgba(168, 85, 247, 0.12) 0%, rgba(6, 182, 212, 0.06) 40%, transparent 70%);
     pointer-events: none;
     z-index: 0;
+  }
+`;
+
+const TopNav = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 100;
+`;
+
+const NavLoginBtn = styled(motion.button)`
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 10px 24px;
+  border-radius: 100px;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+
+  &:hover {
+    background: rgba(168, 85, 247, 0.1);
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
   }
 `;
 
@@ -158,7 +183,7 @@ const LiveBadge = styled(motion.div)`
 
 const HeroTitle = styled(motion.h1)`
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-size: clamp(2.8rem, 6vw, 5rem);
   font-weight: 900;
   line-height: 1.0;
   color: #fff;
@@ -168,7 +193,7 @@ const HeroTitle = styled(motion.h1)`
 
 const HeroGradientText = styled.div`
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-size: clamp(2.8rem, 6vw, 5rem);
   font-weight: 900;
   line-height: 1.0;
   letter-spacing: -0.03em;
@@ -182,7 +207,7 @@ const HeroGradientText = styled.div`
 
 const HeroDesc = styled(motion.p)`
   font-family: 'Inter', sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   color: rgba(255,255,255,0.55);
   line-height: 1.7;
   max-width: 680px;
@@ -625,6 +650,11 @@ interface Props {
 const Login: React.FC<Props> = ({ onLogin }) => {
   return (
     <PageWrapper>
+      <TopNav>
+        <NavLoginBtn onClick={onLogin} whileTap={{ scale: 0.95 }}>
+          <Lock size={14} /> Portal Login
+        </NavLoginBtn>
+      </TopNav>
 
       {/* ── HERO ─────────────────────────────────────────────────────── */}
       <HeroSection>
