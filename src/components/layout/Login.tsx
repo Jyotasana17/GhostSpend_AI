@@ -1,17 +1,43 @@
 import React from 'react';
-import styled, { keyframes } from 'styled-components';
-import { motion } from 'framer-motion';
-import { Shield, Zap, Lock, Server, Target, Building2, Sparkles, TrendingUp, Globe, Brain } from 'lucide-react';
+import styled, { keyframes, css } from 'styled-components';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Shield, Zap, Lock, Server, Target, Building2, Sparkles, TrendingUp, Globe, Brain, ChevronDown, Check } from 'lucide-react';
 
 // ─── Animations ───────────────────────────────────────────────────────────────
-const pulseGlow = keyframes`
-  0%, 100% { box-shadow: 0 0 30px rgba(6, 182, 212, 0.4), 0 0 60px rgba(168, 85, 247, 0.2); }
-  50% { box-shadow: 0 0 60px rgba(6, 182, 212, 0.8), 0 0 100px rgba(168, 85, 247, 0.5); }
+const scanLine = keyframes`
+  0% { top: 0%; opacity: 1; }
+  70% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
 `;
 
-const float = keyframes`
+const radarPing = keyframes`
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+`;
+
+const floatY = keyframes`
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-12px); }
+`;
+
+const borderTrace = keyframes`
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+`;
+
+const gridFade = keyframes`
+  0%, 100% { opacity: 0.03; }
+  50% { opacity: 0.07; }
+`;
+
+const typewriter = keyframes`
+  from { width: 0; }
+  to { width: 100%; }
+`;
+
+const blink = keyframes`
+  50% { border-color: transparent; }
 `;
 
 const shimmer = keyframes`
@@ -19,280 +45,382 @@ const shimmer = keyframes`
   100% { background-position: 200% center; }
 `;
 
-// ─── Page Shell ───────────────────────────────────────────────────────────────
+const glow = keyframes`
+  0%, 100% { text-shadow: 0 0 20px rgba(168,85,247,0.5), 0 0 40px rgba(6,182,212,0.3); }
+  50% { text-shadow: 0 0 40px rgba(168,85,247,0.9), 0 0 80px rgba(6,182,212,0.6); }
+`;
+
+// ─── Page Layout ─────────────────────────────────────────────────────────────
 const PageWrapper = styled.div`
   width: 100vw;
   min-height: 100vh;
-  background: var(--bg-main);
-  overflow-y: auto;
+  background: #080810;
   overflow-x: hidden;
   position: relative;
 
+  /* Perspective grid */
   &::before {
     content: '';
     position: fixed;
     inset: 0;
-    background-image: 
-      radial-gradient(ellipse at 20% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
-      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 50px 50px, 50px 50px;
+    background-image:
+      linear-gradient(rgba(168, 85, 247, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, 0.06) 1px, transparent 1px),
+      linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+    animation: ${gridFade} 4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Radial spotlight */
+  &::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(168, 85, 247, 0.12) 0%, rgba(6, 182, 212, 0.06) 40%, transparent 70%);
     pointer-events: none;
     z-index: 0;
   }
 `;
 
-// ─── Hero Section (Split Screen) ─────────────────────────────────────────────
-const HeroPane = styled.div`
-  display: flex;
-  width: 100%;
+// ─── Hero Section ─────────────────────────────────────────────────────────────
+const HeroSection = styled.div`
   min-height: 100vh;
-  position: relative;
-  z-index: 1;
-
-  @media (max-width: 900px) {
-    flex-direction: column;
-  }
-`;
-
-const LeftPanel = styled.div`
-  flex: 1.3;
-  padding: 60px 80px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-`;
-
-const RightPanel = styled.div`
-  flex: 0.7;
-  background: rgba(11, 11, 14, 0.8);
-  backdrop-filter: blur(40px);
-  border-left: 1px solid rgba(168, 85, 247, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px 40px;
+  padding: 80px 24px 60px;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
+  text-align: center;
+`;
+
+// Floating logo orb
+const LogoOrb = styled(motion.div)`
+  width: 100px;
+  height: 100px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(6,182,212,0.2));
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 32px;
+  animation: ${floatY} 4s ease-in-out infinite;
+  box-shadow: 0 0 40px rgba(168,85,247,0.3), inset 0 0 30px rgba(6,182,212,0.1);
+  position: relative;
 
   &::before {
     content: '';
     position: absolute;
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(168, 85, 247, 0.1), transparent 70%);
-    top: -100px;
-    right: -100px;
+    inset: -2px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #A855F7, #06B6D4, #A855F7);
+    background-size: 200% auto;
+    animation: ${borderTrace} 3s linear infinite;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 2px;
   }
 `;
 
-const LogoBrand = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 40px;
-
-  span {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #fff;
-  }
-`;
-
-const HeroBadge = styled(motion.div)`
+const LiveBadge = styled(motion.div)`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 8px 20px;
+  background: rgba(168, 85, 247, 0.08);
+  border: 1px solid rgba(168, 85, 247, 0.25);
   border-radius: 100px;
   color: #C084FC;
   font-family: 'Inter', sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 28px;
-`;
 
-const HeroTitle = styled.h1`
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(2.8rem, 5vw, 4rem);
-  font-weight: 800;
-  line-height: 1.1;
-  color: #fff;
-  margin-bottom: 20px;
-
-  span {
-    display: block;
-    background: linear-gradient(135deg, #A855F7 0%, #06B6D4 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: ${shimmer} 4s linear infinite;
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #A855F7;
+    box-shadow: 0 0 6px #A855F7;
+    animation: ${radarPing} 1.5s infinite;
   }
 `;
 
-const HeroDesc = styled.p`
-  font-family: 'Inter', sans-serif;
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 520px;
-  margin-bottom: 36px;
-`;
-
-const EngineSteps = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 24px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-left: 3px solid var(--accent-cyan);
-  border-radius: 12px;
-`;
-
-const Step = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-
-  strong { color: var(--text-primary); }
-`;
-
-const StepNum = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #A855F7, #06B6D4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+const HeroTitle = styled(motion.h1)`
   font-family: 'Outfit', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #000;
-  flex-shrink: 0;
-`;
-
-// ─── Login Box ────────────────────────────────────────────────────────────────
-const LoginCard = styled(motion.div)`
-  width: 100%;
-  max-width: 380px;
-  position: relative;
-  z-index: 1;
-`;
-
-const LoginTitle = styled.h2`
-  font-family: 'Outfit', sans-serif;
-  font-size: 2rem;
-  font-weight: 800;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 1.0;
   color: #fff;
   margin-bottom: 8px;
-  text-align: center;
+  letter-spacing: -0.03em;
 `;
 
-const LoginSub = styled.p`
-  font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  text-align: center;
-  margin-bottom: 36px;
-`;
-
-const MainCTA = styled(motion.button)`
-  width: 100%;
-  padding: 18px;
-  background: linear-gradient(135deg, #A855F7, #06B6D4);
-  border: none;
-  border-radius: 12px;
-  color: #000;
+const HeroGradientText = styled.div`
   font-family: 'Outfit', sans-serif;
-  font-size: 1.15rem;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  animation: ${pulseGlow} 2.5s ease-in-out infinite;
-  margin-bottom: 16px;
-  transition: transform 0.2s;
-
-  &:hover { transform: scale(1.02); }
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #A855F7 0%, #06B6D4 50%, #A855F7 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ${shimmer} 4s linear infinite, ${glow} 3s ease-in-out infinite;
+  margin-bottom: 32px;
 `;
 
-const GoogleBtn = styled(motion.button)`
-  width: 100%;
-  padding: 14px;
-  background: rgba(255, 255, 255, 0.04);
+const HeroDesc = styled(motion.p)`
+  font-family: 'Inter', sans-serif;
+  font-size: 1.2rem;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.7;
+  max-width: 680px;
+  margin: 0 auto 52px;
+`;
+
+// ─── Unique CTA Button ────────────────────────────────────────────────────────
+const CTAWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 60px;
+`;
+
+const ScanButton = styled(motion.button)`
+  position: relative;
+  padding: 22px 60px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #000;
+  border-radius: 16px;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+
+  /* Gradient background */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #A855F7 0%, #06B6D4 100%);
+    border-radius: 16px;
+    z-index: 0;
+    transition: opacity 0.3s;
+  }
+
+  /* Scanner sweep */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+    animation: ${scanLine} 2s ease-in-out infinite;
+    z-index: 2;
+  }
+
+  span {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &:hover::before {
+    opacity: 0.85;
+  }
+`;
+
+const RadarRing = styled.div`
+  position: absolute;
+  inset: -1px;
+  border-radius: 16px;
+  border: 2px solid rgba(255,255,255,0.6);
+  animation: ${radarPing} 2s ease-out infinite;
+`;
+
+const SecondaryBtn = styled(motion.button)`
+  padding: 14px 36px;
+  background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 10px;
-  color: #fff;
+  border-radius: 12px;
+  color: rgba(255,255,255,0.7);
   font-family: 'Inter', sans-serif;
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
   transition: all 0.3s;
-  margin-bottom: 12px;
 
   &:hover {
-    background: rgba(255,255,255,0.08);
-    border-color: rgba(168, 85, 247, 0.4);
+    border-color: rgba(168,85,247,0.4);
+    color: #fff;
+    background: rgba(168,85,247,0.08);
   }
 `;
 
-const OrDivider = styled.div`
-  color: var(--text-muted);
+const MicroCopy = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: 'Inter', sans-serif;
   font-size: 0.8rem;
-  font-family: 'Inter';
-  text-align: center;
-  position: relative;
-  margin: 16px 0;
+  color: rgba(255,255,255,0.3);
+  margin-top: 8px;
 
-  &::before, &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 40%;
-    height: 1px;
-    background: rgba(255,255,255,0.08);
+  span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
-  &::before { left: 0; }
-  &::after { right: 0; }
 `;
 
-const SecurityNote = styled.div`
+// ─── Flow Steps ───────────────────────────────────────────────────────────────
+const FlowRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  max-width: 900px;
+  margin: 0 auto 80px;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: center;
+  }
+`;
+
+const FlowStep = styled(motion.div)`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 16px;
+  position: relative;
+
+  &:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: 20px;
+    color: rgba(168,85,247,0.5);
+    font-size: 1.5rem;
+    
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+`;
+
+const FlowNum = styled.div`
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #A855F7 0%, #06B6D4 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  margin-top: 20px;
+  font-family: 'Outfit';
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #000;
+  margin-bottom: 12px;
+  box-shadow: 0 0 20px rgba(168,85,247,0.3);
 `;
 
-// ─── Below-Fold Sections ─────────────────────────────────────────────────────
+const FlowLabel = styled.div`
+  font-family: 'Inter';
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+`;
+
+const FlowDesc = styled.div`
+  font-family: 'Inter';
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.4;
+`;
+
+// ─── Scroll Indicator ────────────────────────────────────────────────────────
+const ScrollCue = styled(motion.div)`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Inter';
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+`;
+
+// ─── Stats Bar ────────────────────────────────────────────────────────────────
+const StatsBar = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  background: rgba(255,255,255,0.02);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  z-index: 1;
+`;
+
+const StatItem = styled.div`
+  flex: 1;
+  max-width: 260px;
+  padding: 40px 20px;
+  text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.05);
+
+  &:last-child { border-right: none; }
+
+  h3 {
+    font-family: 'Outfit';
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #A855F7, #06B6D4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  p {
+    font-family: 'Inter';
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.4);
+  }
+`;
+
+// ─── Section Component ────────────────────────────────────────────────────────
 const Section = styled.div`
   position: relative;
   z-index: 1;
   padding: 100px 80px;
-  max-width: 1400px;
+  max-width: 1300px;
   margin: 0 auto;
 
   @media (max-width: 768px) { padding: 60px 24px; }
@@ -301,12 +429,12 @@ const Section = styled.div`
 const SectionLabel = styled.div`
   text-align: center;
   font-family: 'Inter', sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--accent-cyan);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 `;
 
 const SectionTitle = styled.h2`
@@ -316,172 +444,178 @@ const SectionTitle = styled.h2`
   font-weight: 800;
   color: #fff;
   margin-bottom: 16px;
+  letter-spacing: -0.02em;
 `;
 
 const SectionDesc = styled.p`
   text-align: center;
   font-family: 'Inter';
-  color: var(--text-secondary);
+  color: rgba(255,255,255,0.45);
   font-size: 1.05rem;
-  max-width: 650px;
+  max-width: 600px;
   margin: 0 auto 64px;
   line-height: 1.6;
 `;
 
-const SectionDivider = styled.div`
+const Divider = styled.div`
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(168,85,247,0.3), rgba(6,182,212,0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,0.25), rgba(6,182,212,0.25), transparent);
+  position: relative;
+  z-index: 1;
 `;
 
 // ─── Why Us Cards ─────────────────────────────────────────────────────────────
 const WhyGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
 `;
 
-const WhyCard = styled(motion.div)<{ $color: string }>`
-  background: rgba(22, 22, 29, 0.6);
-  backdropfilter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-top: 3px solid ${p => p.$color};
-  border-radius: 16px;
+const WhyCard = styled(motion.div)<{ $accent: string }>`
+  background: linear-gradient(160deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
   padding: 36px;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
 
-  &:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
-  transition: transform 0.3s, box-shadow 0.3s;
+  &:hover {
+    border-color: ${p => p.$accent}40;
+    &::before { opacity: 1; }
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: ${p => p.$accent};
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
 `;
 
-const WhyIcon = styled.div<{ $color: string }>`
-  width: 56px;
-  height: 56px;
+const WhyIcon = styled.div<{ $c: string }>`
+  width: 52px;
+  height: 52px;
   border-radius: 14px;
-  background: ${p => p.$color}18;
-  border: 1px solid ${p => p.$color}40;
+  background: ${p => p.$c}14;
+  border: 1px solid ${p => p.$c}30;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${p => p.$color};
-  animation: ${float} 4s ease-in-out infinite;
+  color: ${p => p.$c};
   margin-bottom: 20px;
 `;
 
 const WhyTitle = styled.h3`
   font-family: 'Outfit';
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: #fff;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 `;
 
 const WhyDesc = styled.p`
   font-family: 'Inter';
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  line-height: 1.6;
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.65;
+  margin-bottom: 16px;
 `;
 
-const WhyTag = styled.span<{ $color: string }>`
-  display: inline-block;
-  margin-top: 16px;
+const VsTag = styled.span<{ $c: string }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 10px;
-  border-radius: 100px;
+  border-radius: 6px;
   font-family: 'Inter';
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: ${p => p.$color}18;
-  color: ${p => p.$color};
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: ${p => p.$c}12;
+  color: ${p => p.$c};
+  border: 1px solid ${p => p.$c}25;
 `;
 
-// ─── Future Scope Cards ───────────────────────────────────────────────────────
+// ─── Future Cards ────────────────────────────────────────────────────────────
 const FutureGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
 `;
 
 const FutureCard = styled(motion.div)`
-  background: rgba(22, 22, 29, 0.4);
-  border: 1px dashed rgba(168,85,247,0.25);
+  background: rgba(255,255,255,0.02);
+  border: 1px dashed rgba(168,85,247,0.2);
   border-radius: 16px;
   padding: 32px;
   position: relative;
   overflow: hidden;
+  transition: border-color 0.3s, background 0.3s;
 
-  &::before {
-    content: 'UPCOMING';
-    position: absolute;
-    top: 16px; right: -24px;
-    background: rgba(168,85,247,0.2);
-    color: #A855F7;
-    font-family: 'Inter';
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 4px 36px;
-    transform: rotate(45deg);
+  &:hover {
+    border-color: rgba(168,85,247,0.45);
+    background: rgba(168,85,247,0.04);
   }
+`;
 
-  &:hover { border-color: rgba(168,85,247,0.5); }
-  transition: border-color 0.3s;
+const PillBadge = styled.div`
+  position: absolute;
+  top: 16px; right: 16px;
+  font-family: 'Inter';
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #A855F7;
+  background: rgba(168,85,247,0.1);
+  border: 1px solid rgba(168,85,247,0.2);
+  padding: 3px 10px;
+  border-radius: 100px;
+`;
+
+const FutureIcon = styled.div<{ $c: string }>`
+  color: ${p => p.$c};
+  margin-bottom: 16px;
 `;
 
 const FutureTitle = styled.h4`
   font-family: 'Outfit';
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: #fff;
-  margin: 16px 0 8px;
+  margin-bottom: 8px;
 `;
 
 const FutureDesc = styled.p`
   font-family: 'Inter';
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.5;
-`;
-
-// ─── Stats Bar ────────────────────────────────────────────────────────────────
-const StatsBar = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 80px;
-  padding: 60px 0;
-  border-top: 1px solid rgba(255,255,255,0.04);
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-
-  @media (max-width: 768px) { gap: 40px; flex-wrap: wrap; }
-`;
-
-const Stat = styled.div`
-  text-align: center;
-
-  h3 {
-    font-family: 'Outfit';
-    font-size: 3rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, #A855F7, #06B6D4);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 4px;
-  }
-  p {
-    font-family: 'Inter';
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.55;
 `;
 
 // ─── Footer ───────────────────────────────────────────────────────────────────
 const Footer = styled.div`
-  text-align: center;
-  padding: 40px;
-  font-family: 'Inter';
-  font-size: 0.85rem;
-  color: var(--text-muted);
   position: relative;
   z-index: 1;
+  text-align: center;
+  padding: 48px 24px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  font-family: 'Inter';
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.2);
+
+  strong {
+    display: block;
+    font-family: 'Outfit';
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+  }
 `;
 
 interface Props {
@@ -492,181 +626,142 @@ const Login: React.FC<Props> = ({ onLogin }) => {
   return (
     <PageWrapper>
 
-      {/* ─── HERO: Split Screen ──────────────────────────────────────────── */}
-      <HeroPane>
-        <LeftPanel>
-          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-            <LogoBrand>
-              <Shield size={28} color="var(--accent-cyan)" />
-              <span>GhostSpend AI</span>
-            </LogoBrand>
+      {/* ── HERO ─────────────────────────────────────────────────────── */}
+      <HeroSection>
+        <LogoOrb initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+          <Shield size={44} color="#A855F7" />
+        </LogoOrb>
 
-            <HeroBadge initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Zap size={12} /> The World's First Agentic Cost-Recovery Platform
-            </HeroBadge>
+        <LiveBadge initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+          <div className="dot" /> Autonomous Intelligence · Active
+        </LiveBadge>
 
-            <HeroTitle>
-              Stop the Bleed.<br />
-              <span>Manifest Profit.</span>
-            </HeroTitle>
+        <HeroTitle initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+          The Money Leak
+        </HeroTitle>
+        <HeroGradientText>Stops Here.</HeroGradientText>
 
-            <HeroDesc>
-              Every enterprise is losing money silently—through zombie subscriptions, duplicate vendor contracts, missed SLA penalties, and cloud waste. 
-              GhostSpend AI hunts it all down in seconds and automatically claws it back.
-            </HeroDesc>
+        <HeroDesc initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
+          GhostSpend AI is an autonomous enterprise cost-recovery engine. Upload your operations data — our 4-agent LLM swarm decodes hidden leaks, generates vendor deduction notices, and recovers capital automatically.
+        </HeroDesc>
 
-            <EngineSteps>
-              <Step><StepNum>1</StepNum><div><strong>Ingest:</strong> Upload raw operational CSVs — billing, SaaS usage, vendor SLAs.</div></Step>
-              <Step><StepNum>2</StepNum><div><strong>Scrub:</strong> All PII is stripped locally in-browser before any AI sees it.</div></Step>
-              <Step><StepNum>3</StepNum><div><strong>Hunt:</strong> Groq-powered Agent Swarm decodes patterns against live market baselines.</div></Step>
-              <Step><StepNum>4</StepNum><div><strong>Clawback:</strong> Sentinel generates legally-sound vendor deduction notices automatically.</div></Step>
-            </EngineSteps>
-          </motion.div>
-        </LeftPanel>
+        <CTAWrapper>
+          <ScanButton onClick={onLogin} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+            <RadarRing />
+            <span>
+              <Lock size={20} />
+              Initialize Recovery Engine
+            </span>
+          </ScanButton>
 
-        <RightPanel>
-          <LoginCard initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}>
-            <LoginTitle>Access the Vault</LoginTitle>
-            <LoginSub>Enterprise Authentication Required</LoginSub>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <SecondaryBtn onClick={onLogin} whileTap={{ scale: 0.97 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Google Sign-In
+            </SecondaryBtn>
+            <SecondaryBtn onClick={onLogin} whileTap={{ scale: 0.97 }}>
+              <Building2 size={15} /> Enterprise SSO
+            </SecondaryBtn>
+          </div>
 
-            <MainCTA onClick={onLogin} whileTap={{ scale: 0.97 }}>
-              <Lock size={20} /> Enter Secure Platform
-            </MainCTA>
+          <MicroCopy>
+            <span><Check size={11} /> No credit card required</span>
+            <span><Check size={11} /> PII scrubbed locally</span>
+            <span><Check size={11} /> Insights in 60 seconds</span>
+          </MicroCopy>
+        </CTAWrapper>
 
-            <OrDivider>OR</OrDivider>
+        {/* Flow Steps */}
+        <FlowRow>
+          {[
+            { n: '1', label: 'Ingest', desc: 'Drop your CSV' },
+            { n: '2', label: 'Scrub', desc: 'PII stripped locally' },
+            { n: '3', label: 'Hunt', desc: '4 AI Agents activate' },
+            { n: '4', label: 'Clawback', desc: 'Recover capital' },
+          ].map((s, i) => (
+            <FlowStep key={s.n} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 + i * 0.1 }}>
+              <FlowNum>{s.n}</FlowNum>
+              <FlowLabel>{s.label}</FlowLabel>
+              <FlowDesc>{s.desc}</FlowDesc>
+            </FlowStep>
+          ))}
+        </FlowRow>
 
-            <GoogleBtn onClick={onLogin} whileTap={{ scale: 0.98 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-              </svg>
-              Continue with Google
-            </GoogleBtn>
+        <ScrollCue animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
+          <span>Scroll to explore</span>
+          <ChevronDown size={16} />
+        </ScrollCue>
+      </HeroSection>
 
-            <GoogleBtn onClick={onLogin} whileTap={{ scale: 0.98 }} style={{ borderColor: 'rgba(6,182,212,0.3)', color: 'var(--accent-cyan)' }}>
-              <Building2 size={16} /> Enterprise SSO Login
-            </GoogleBtn>
-
-            <SecurityNote>
-              <Lock size={12} /> Zero-Knowledge Architecture · PII Scrubbed Locally
-            </SecurityNote>
-          </LoginCard>
-        </RightPanel>
-      </HeroPane>
-
-      {/* ─── Stats Bar ───────────────────────────────────────────────────── */}
+      {/* ── STATS ───────────────────────────────────────────────────── */}
       <StatsBar>
-        <Stat><h3>4</h3><p>Specialized AI Agents</p></Stat>
-        <Stat><h3>98%</h3><p>Leak Detection Accuracy</p></Stat>
-        <Stat><h3>₹0</h3><p>Data Leaves Your Browser</p></Stat>
-        <Stat><h3>60s</h3><p>Time to First Insight</p></Stat>
+        {[
+          { val: '4', label: 'Specialized AI Agents' },
+          { val: '98%', label: 'Leak Detection Accuracy' },
+          { val: '₹0', label: 'Data Leaves Your Browser' },
+          { val: '<60s', label: 'Time to First Insight' },
+        ].map(s => (
+          <StatItem key={s.val}><h3>{s.val}</h3><p>{s.label}</p></StatItem>
+        ))}
       </StatsBar>
 
-      <SectionDivider />
+      <Divider />
 
-      {/* ─── WHY US Section ──────────────────────────────────────────────── */}
+      {/* ── WHY US ──────────────────────────────────────────────────── */}
       <Section>
-        <SectionLabel>Competitive Advantage</SectionLabel>
-        <SectionTitle>Why GhostSpend Outperforms Everything</SectionTitle>
+        <SectionLabel>Competitive Edge</SectionLabel>
+        <SectionTitle>Why GhostSpend Wins</SectionTitle>
         <SectionDesc>Traditional audit tools give you a spreadsheet. We give you an autonomous recovery engine that works while you sleep.</SectionDesc>
 
         <WhyGrid>
-          <WhyCard $color="#06B6D4" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <WhyIcon $color="#06B6D4"><Target size={24} /></WhyIcon>
-            <WhyTitle>Autonomous 4-Agent Swarm</WhyTitle>
-            <WhyDesc>No dashboard tells you to "check" costs. Our swarm proactively hunts across Spend, SLA, Resources, and FinOps simultaneously—like having 4 expert analysts on 24/7 duty.</WhyDesc>
-            <WhyTag $color="#06B6D4">vs. Static Dashboards</WhyTag>
-          </WhyCard>
-
-          <WhyCard $color="#A855F7" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
-            <WhyIcon $color="#A855F7"><Lock size={24} /></WhyIcon>
-            <WhyTitle>Zero-Knowledge Data Vault</WhyTitle>
-            <WhyDesc>Competitors send your raw financial data to their servers. We PII-scrub everything in-browser with a cryptographic audit trail, ensuring you stay GDPR & SOC2 compliant by default.</WhyDesc>
-            <WhyTag $color="#A855F7">vs. Cloud-First Competitors</WhyTag>
-          </WhyCard>
-
-          <WhyCard $color="#10B981" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
-            <WhyIcon $color="#10B981"><Sparkles size={24} /></WhyIcon>
-            <WhyTitle>Sentinel Negotiation Engine</WhyTitle>
-            <WhyDesc>Finding leaks isn't enough. The Sentinel auto-generates legally defensible vendor deduction notices, SLA breach letters, and contract cancellation drafts. Recovery is automated, not manual.</WhyDesc>
-            <WhyTag $color="#10B981">vs. Manual Audit Firms</WhyTag>
-          </WhyCard>
-
-          <WhyCard $color="#F59E0B" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}>
-            <WhyIcon $color="#F59E0B"><TrendingUp size={24} /></WhyIcon>
-            <WhyTitle>OHLC Candlestick Analytics</WhyTitle>
-            <WhyDesc>We're the only cost-intelligence platform using proprietary financial candlestick charting to visualize daily operational variance — the same technique used by Wall Street traders.</WhyDesc>
-            <WhyTag $color="#F59E0B">vs. Basic Bar Charts</WhyTag>
-          </WhyCard>
-
-          <WhyCard $color="#EC4899" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}>
-            <WhyIcon $color="#EC4899"><Server size={24} /></WhyIcon>
-            <WhyTitle>Offline-Ready Architecture</WhyTitle>
-            <WhyDesc>Export a Python-based local auditor script that works with zero internet on air-gapped enterprise environments — critical for defense, banking, and government sectors.</WhyDesc>
-            <WhyTag $color="#EC4899">vs. SaaS-Only Platforms</WhyTag>
-          </WhyCard>
-
-          <WhyCard $color="#8B5CF6" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }}>
-            <WhyIcon $color="#8B5CF6"><Brain size={24} /></WhyIcon>
-            <WhyTitle>Groq-Powered Speed</WhyTitle>
-            <WhyDesc>Powered by the world's fastest LLM inference engine (Groq), our agents produce full cost audit reports in under 60 seconds — not hours like traditional consulting engagements.</WhyDesc>
-            <WhyTag $color="#8B5CF6">vs. Consulting Firms</WhyTag>
-          </WhyCard>
+          {[
+            { icon: <Target size={22} />, c: '#06B6D4', title: 'Autonomous 4-Agent Swarm', desc: 'No dashboard tells you to "check" costs. Our swarm proactively hunts across Spend, SLA, Resources, and FinOps simultaneously — like 4 expert analysts on 24/7 duty.', vs: 'vs. Static Dashboards' },
+            { icon: <Lock size={22} />, c: '#A855F7', title: 'Zero-Knowledge Data Vault', desc: 'Competitors send your raw financial data to their servers. We PII-scrub everything in-browser with a cryptographic audit trail — GDPR & SOC2 compliant by default.', vs: 'vs. Cloud-First Competitors' },
+            { icon: <Sparkles size={22} />, c: '#10B981', title: 'Sentinel Negotiation Engine', desc: 'Finding leaks isn\'t enough. The Sentinel auto-generates legally defensible vendor penalty notices, breach letters, and cancellation drafts. Recovery is automated.', vs: 'vs. Manual Audit Firms' },
+            { icon: <TrendingUp size={22} />, c: '#F59E0B', title: 'OHLC Candlestick Analytics', desc: 'The only cost-intelligence platform using financial candlestick charting to visualize daily operational variance — the same technique used by Wall Street.', vs: 'vs. Basic Bar Charts' },
+            { icon: <Server size={22} />, c: '#EC4899', title: 'Offline-Ready Architecture', desc: 'Export a Python-based local auditor script that works with zero internet on air-gapped enterprise environments — critical for defense, banking, and government.', vs: 'vs. SaaS-Only Platforms' },
+            { icon: <Brain size={22} />, c: '#8B5CF6', title: 'Groq-Powered Speed', desc: 'Powered by the world\'s fastest LLM inference engine (Groq), our agents produce full cost audit reports in under 60 seconds — not hours like consulting engagements.', vs: 'vs. Consulting Firms' },
+          ].map((w, i) => (
+            <WhyCard key={w.title} $accent={w.c} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
+              <WhyIcon $c={w.c}>{w.icon}</WhyIcon>
+              <WhyTitle>{w.title}</WhyTitle>
+              <WhyDesc>{w.desc}</WhyDesc>
+              <VsTag $c={w.c}><Zap size={10} /> {w.vs}</VsTag>
+            </WhyCard>
+          ))}
         </WhyGrid>
       </Section>
 
-      <SectionDivider />
+      <Divider />
 
-      {/* ─── FUTURE SCOPE Section ────────────────────────────────────────── */}
+      {/* ── FUTURE SCOPE ──────────────────────────────────────────────── */}
       <Section>
-        <SectionLabel>Product Roadmap</SectionLabel>
+        <SectionLabel>Roadmap 2026</SectionLabel>
         <SectionTitle>Where We're Headed</SectionTitle>
-        <SectionDesc>This is just the beginning. The GhostSpend AI roadmap expands into a full Enterprise Profit Operating System.</SectionDesc>
+        <SectionDesc>GhostSpend AI is growing into a full Enterprise Profit Operating System. Here's what's next on the horizon.</SectionDesc>
 
         <FutureGrid>
-          <FutureCard initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <Globe size={28} color="#A855F7" />
-            <FutureTitle>Multi-ERP Integration</FutureTitle>
-            <FutureDesc>Direct API connectors to SAP, Oracle NetSuite, QuickBooks, and Tally — pulling live financial data without CSV uploads.</FutureDesc>
-          </FutureCard>
-
-          <FutureCard initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
-            <Brain size={28} color="#06B6D4" />
-            <FutureTitle>Predictive Leak Forecasting</FutureTitle>
-            <FutureDesc>A time-series LSTM model that predicts which vendor contracts are likely to generate SLA breaches in the next 90 days, before they happen.</FutureDesc>
-          </FutureCard>
-
-          <FutureCard initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
-            <Building2 size={28} color="#10B981" />
-            <FutureTitle>Procurement Autopilot</FutureTitle>
-            <FutureDesc>An AI agent that autonomously renegotiates vendor contracts, submits RFQs, and benchmarks pricing against real-time market rates — without human intervention.</FutureDesc>
-          </FutureCard>
-
-          <FutureCard initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}>
-            <Zap size={28} color="#F59E0B" />
-            <FutureTitle>WhatsApp / Slack Alerts</FutureTitle>
-            <FutureDesc>Real-time anomaly push notifications to Slack, MS Teams, or WhatsApp the moment the Sentinel detects a new cost spike or SLA breach event.</FutureDesc>
-          </FutureCard>
-
-          <FutureCard initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}>
-            <TrendingUp size={28} color="#EC4899" />
-            <FutureTitle>Blockchain Audit Ledger</FutureTitle>
-            <FutureDesc>Immutable, tamper-proof audit trails stored on a permissioned blockchain — giving finance and compliance teams legally defensible evidence for every decision.</FutureDesc>
-          </FutureCard>
-
-          <FutureCard initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }}>
-            <Sparkles size={28} color="#8B5CF6" />
-            <FutureTitle>Industry Benchmarking</FutureTitle>
-            <FutureDesc>Compare your spend efficiency anonymously against 10,000+ businesses in your industry vertical and get a GhostScore™ ranking — a new standard for financial hygiene.</FutureDesc>
-          </FutureCard>
+          {[
+            { icon: <Globe size={26} />, c: '#A855F7', title: 'Multi-ERP Integration', desc: 'Direct API connectors to SAP, Oracle NetSuite, QuickBooks, and Tally — pulling live financial data without needing a CSV upload.' },
+            { icon: <Brain size={26} />, c: '#06B6D4', title: 'Predictive Leak Forecasting', desc: 'A time-series LSTM model that predicts which vendor contracts will breach SLA in the next 90 days — before it happens.' },
+            { icon: <Building2 size={26} />, c: '#10B981', title: 'Procurement Autopilot', desc: 'An AI agent that autonomously renegotiates vendor contracts, submits RFQs, and benchmarks pricing against live market rates.' },
+            { icon: <Zap size={26} />, c: '#F59E0B', title: 'Real-time Slack Alerts', desc: 'Instant push notifications to Slack, MS Teams, or WhatsApp the moment the Sentinel detects a new cost spike or SLA breach.' },
+            { icon: <TrendingUp size={26} />, c: '#EC4899', title: 'Blockchain Audit Ledger', desc: 'Immutable, tamper-proof audit trails on a permissioned blockchain — legally defensible evidence for every automated financial decision.' },
+            { icon: <Sparkles size={26} />, c: '#8B5CF6', title: 'GhostScore™ Benchmarking', desc: 'Compare your spend efficiency anonymously against 10,000+ businesses in your industry and receive a proprietary GhostScore™ ranking.' },
+          ].map((f, i) => (
+            <FutureCard key={f.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
+              <PillBadge>UPCOMING</PillBadge>
+              <FutureIcon $c={f.c}>{f.icon}</FutureIcon>
+              <FutureTitle>{f.title}</FutureTitle>
+              <FutureDesc>{f.desc}</FutureDesc>
+            </FutureCard>
+          ))}
         </FutureGrid>
       </Section>
 
       <Footer>
-        <div style={{ marginBottom: '8px', fontFamily: 'Outfit', fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>GhostSpend AI</div>
-        © 2026 · Enterprise Profit Recovery Platform · Zero-Knowledge Architecture · Built with Groq LLM Intelligence
+        <strong>GhostSpend AI</strong>
+        © 2026 · Enterprise Profit Recovery Platform · Zero-Knowledge Architecture · Groq LLM Intelligence
       </Footer>
 
     </PageWrapper>
