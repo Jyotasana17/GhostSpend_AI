@@ -141,6 +141,3 @@ src/
 
 ---
 
-<div align="center">
-  <p>Built for the GS-Chotu Hackathon · © 2026 GhostSpend AI</p>
-</div>
