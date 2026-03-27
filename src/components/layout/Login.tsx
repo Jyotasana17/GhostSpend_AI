@@ -137,7 +137,7 @@ const HeroSection = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 140px 24px 100px;
+  padding: 100px 24px 60px;
   position: relative;
   z-index: 1;
   text-align: center;
@@ -458,17 +458,17 @@ const LiveBadge = styled(motion.div)`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 20px;
+  padding: 8px 16px;
   background: rgba(168, 85, 247, 0.08);
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  border: 1px solid rgba(168, 85, 247, 0.2);
   border-radius: 100px;
-  color: #C084FC;
   font-family: 'Inter', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  margin-bottom: 28px;
+  letter-spacing: 0.1em;
+  color: #A855F7;
+  margin-bottom: 24px;
 
   .dot {
     width: 8px; height: 8px;
@@ -500,16 +500,16 @@ const HeroGradientText = styled.div`
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: ${shimmer} 4s linear infinite, ${glow} 3s ease-in-out infinite;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 `;
 
 const HeroDesc = styled(motion.p)`
   font-family: 'Inter', sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: rgba(255,255,255,0.6);
-  line-height: 1.8;
-  max-width: 900px;
-  margin: 0 auto 64px;
+  line-height: 1.7;
+  max-width: 800px;
+  margin: 0 auto 48px;
   letter-spacing: -0.01em;
 `;
 
