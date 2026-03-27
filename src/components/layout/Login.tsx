@@ -46,6 +46,18 @@ const glow = keyframes`
   50% { text-shadow: 0 0 40px rgba(168,85,247,0.9), 0 0 80px rgba(6,182,212,0.6); }
 `;
 
+const dataFlow = keyframes`
+  0% { stroke-dashoffset: 1000; opacity: 0; }
+  20% { opacity: 0.5; }
+  80% { opacity: 0.5; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+`;
+
+const pulseTag = keyframes`
+  0%, 100% { opacity: 0.2; transform: translateY(0); }
+  50% { opacity: 0.4; transform: translateY(-10px); }
+`;
+
 // ─── Page Layout ─────────────────────────────────────────────────────────────
 const PageWrapper = styled.div`
   width: 100vw;
@@ -147,8 +159,51 @@ const Node = styled(motion.div)<{ $top: string; $left: string; $size: string }>`
   width: ${p => p.$size};
   height: ${p => p.$size};
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
-  border: 1px solid rgba(168, 85, 247, 0.1);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 75%);
+  border: 1px solid rgba(168, 85, 247, 0.05);
+  filter: blur(40px);
+`;
+
+const GhostDataStream = styled.svg`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+
+  path {
+    fill: none;
+    stroke: url(#streamGradient);
+    stroke-width: 1;
+    stroke-dasharray: 500;
+    animation: ${dataFlow} 20s linear infinite;
+  }
+`;
+
+const FloatingTag = styled(motion.div)<{ $top: string; $left: string }>`
+  position: absolute;
+  top: ${p => p.$top};
+  left: ${p => p.$left};
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  animation: ${pulseTag} 6s ease-in-out infinite;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .point { width: 4px; height: 4px; border-radius: 50%; background: #A855F7; }
 `;
 
 // ─── Login Modal ─────────────────────────────────────────────────────────────
@@ -818,11 +873,36 @@ const Login: React.FC<Props> = ({ onLogin }) => {
       </TopNav>
 
       <NodeContainer>
-        <Node $top="10%" $left="5%" $size="450px" animate={{ y: [0, 60, 0] }} transition={{ repeat: Infinity, duration: 12 }} />
-        <Node $top="40%" $left="80%" $size="350px" animate={{ y: [0, -50, 0] }} transition={{ repeat: Infinity, duration: 10 }} />
-        <Node $top="20%" $left="40%" $size="600px" animate={{ opacity: [0.1, 0.4, 0.1] }} transition={{ repeat: Infinity, duration: 15 }} />
-        <Node $top="70%" $left="15%" $size="300px" animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 8 }} />
-        <Node $top="15%" $left="75%" $size="250px" animate={{ x: [0, 30, 0] }} transition={{ repeat: Infinity, duration: 11 }} />
+        <Node $top="5%" $left="10%" $size="500px" animate={{ y: [0, 80, 0] }} transition={{ repeat: Infinity, duration: 15 }} />
+        <Node $top="45%" $left="75%" $size="450px" animate={{ y: [0, -70, 0] }} transition={{ repeat: Infinity, duration: 12 }} />
+        <Node $top="25%" $left="35%" $size="700px" animate={{ opacity: [0.1, 0.3, 0.1] }} transition={{ repeat: Infinity, duration: 18 }} />
+        <Node $top="80%" $left="20%" $size="400px" animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 10 }} />
+        
+        <GhostDataStream viewBox="0 0 1000 1000">
+          <defs>
+            <linearGradient id="streamGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="transparent" />
+              <stop offset="50%" stopColor="#A855F7" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="transparent" />
+            </linearGradient>
+          </defs>
+          <path d="M -100 200 Q 250 100 500 500 T 1100 800" />
+          <path d="M -100 800 Q 400 900 600 400 T 1100 200" style={{ animationDelay: '-5s' }} />
+          <path d="M 200 -100 Q 100 400 500 500 T 800 1100" style={{ animationDelay: '-10s' }} />
+        </GhostDataStream>
+
+        <FloatingTag $top="15%" $left="15%" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
+          <div className="point" /> SLA_GUARD: ENGAGED
+        </FloatingTag>
+        <FloatingTag $top="25%" $left="82%" style={{ animationDelay: '-1s' }}>
+          <div className="point" style={{ background: '#06B6D4' }} /> AUTO_AUDIT: ACTIVE
+        </FloatingTag>
+        <FloatingTag $top="72%" $left="8%" style={{ animationDelay: '-3s' }}>
+          <div className="point" /> RECOVERY_SENTINEL: ON
+        </FloatingTag>
+        <FloatingTag $top="85%" $left="88%" style={{ animationDelay: '-4s' }}>
+          <div className="point" style={{ background: '#06B6D4' }} /> DATA_VAULT: SECURED
+        </FloatingTag>
       </NodeContainer>
 
       {/* ── LOGIN MODAL ──────────────────────────────────────────────── */}
