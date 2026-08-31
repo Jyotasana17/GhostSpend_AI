@@ -68,20 +68,30 @@ npm install
 ```
 
 ### 3. Configure environment
-Create a `.env` file in the root directory:
+Create a `.env` file in the root directory for the frontend and a backend `.env` for the API:
 ```env
-VITE_GROQ_API_KEY=your_groq_api_key_here
-VITE_GEMINI_API_KEY=your_gemini_api_key_here
+VITE_GHOSTSPEND_API_URL=http://localhost:8000/api/v1
 ```
-> 🔑 Get a free Groq API key at [console.groq.com](https://console.groq.com)
+The frontend no longer sends raw financial data directly to browser-exposed LLM providers. It calls the GhostSpend backend, which can proxy verified AI requests through server-side secrets.
 
-### 4. Run locally
+### 4. Run the backend locally
 ```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### 5. Run the frontend locally
+```bash
+cd ..
+npm install
 npm run dev
 ```
 Open **http://localhost:5173**
 
-### 5. Build for production
+### 6. Build for production
 ```bash
 npm run build
 ```
@@ -111,11 +121,14 @@ npm run build
 
 ---
 
-## 🗺️ Future Roadmap
+## 🗺️ Product Roadmap
 
+- [x] Production backend scaffold with FastAPI + PostgreSQL-ready configuration
+- [x] Tenant-aware API design and RBAC foundations
+- [x] Secure AI gateway pattern with backend-only secrets
 - [ ] Multi-ERP Integration (SAP, Oracle NetSuite, QuickBooks)
 - [ ] Predictive Leak Forecasting via LSTM time-series model
-- [ ] Procurement Autopilot — autonomous vendor renegotiation
+- [ ] Procurement Autopilot — approval-gated vendor renegotiation
 - [ ] Slack / WhatsApp / MS Teams anomaly alerts
 - [ ] Blockchain immutable audit ledger
 - [ ] GhostScore™ — industry benchmarking for financial hygiene

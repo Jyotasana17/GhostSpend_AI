@@ -23,7 +23,20 @@ dist-ssr
 *.sln
 *.sw?
 
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+backend/.venv/
+
+# Secrets
 .env
 .env.*
+!.env.example
+
+# Build artifacts
 dist/
 node_modules/
+*.db
